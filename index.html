@@ -266,6 +266,114 @@ footer {
   console.log("SGZ ESPORTS Firebase Connected!");
 </script>
 
+<!-- SGZ LOGIN & REGISTRATION -->
+<section id="auth-section" style="max-width:420px;margin:30px auto;padding:22px;background:#171717;border:1px solid #d4af37;border-radius:14px;color:white;text-align:center;">
+  <h2 style="color:#d4af37;">SGZ ESPORTS</h2>
+  <h3>Player / Admin Login</h3>
+
+  <input id="auth-name" placeholder="Your Name (Registration only)"
+    style="display:none;width:100%;padding:12px;margin:7px 0;box-sizing:border-box;">
+
+  <input id="auth-email" type="email" placeholder="Email Address"
+    style="width:100%;padding:12px;margin:7px 0;box-sizing:border-box;">
+
+  <input id="auth-password" type="password" placeholder="Password"
+    style="width:100%;padding:12px;margin:7px 0;box-sizing:border-box;">
+
+  <button id="login-btn" onclick="sgzLogin()"
+    style="padding:12px;background:#d4af37;border:0;width:100%;margin:7px 0;">
+    Login
+  </button>
+
+  <button id="register-btn" onclick="sgzRegister()"
+    style="padding:12px;background:#292929;color:white;border:1px solid #d4af37;width:100%;margin:7px 0;">
+    Player Registration
+  </button>
+
+  <button id="logout-btn" onclick="sgzLogout()" style="display:none;padding:10px;">
+    Logout
+  </button>
+
+  <p id="auth-message" style="color:#d4af37;"></p>
+</section>
+
+<script>
+  const authName = document.getElementById("auth-name");
+  const authEmail = document.getElementById("auth-email");
+  const authPassword = document.getElementById("auth-password");
+  const authMessage = document.getElementById("auth-message");
+
+  function showMessage(message) {
+    authMessage.textContent = message;
+  }
+
+  async function sgzRegister() {
+    const name = authName.value.trim();
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    if (!name || !email || password.length < 6) {
+      showMessage("Name, email aur minimum 6-character password bharo.");
+      return;
+    }
+
+    try {
+      const result = await auth.createUserWithEmailAndPassword(email, password);
+      const uid = result.user.uid;
+
+      await db.collection("users").doc(uid).set({
+        uid: uid,
+        displayName: name,
+        email: email,
+        role: "player",
+        accountStatus: "pending",
+        createdAt: firebase.firestore.FieldValue.serverTimestamp()
+      });
+
+      await auth.signOut();
+      showMessage("Registration submitted! Admin approval pending.");
+    } catch (error) {
+      showMessage(error.message);
+    }
+  }
+
+  async function sgzLogin() {
+    const email = authEmail.value.trim();
+    const password = authPassword.value;
+
+    try {
+      const result = await auth.signInWithEmailAndPassword(email, password);
+      const doc = await db.collection("users").doc(result.user.uid).get();
+
+      if (!doc.exists) {
+        await auth.signOut();
+        showMessage("Account profile nahi mila.");
+        return;
+      }
+
+      const user = doc.data();
+
+      if (user.role === "admin" && user.accountStatus === "approved") {
+        showMessage("Welcome Admin! SGZ Admin access verified.");
+      } else if (user.role === "player" && user.accountStatus === "approved") {
+        showMessage("Welcome Player! Login successful.");
+      } else {
+        await auth.signOut();
+        showMessage("Your account is pending Admin approval.");
+      }
+    } catch (error) {
+      showMessage(error.message);
+    }
+  }
+
+  async function sgzLogout() {
+    await auth.signOut();
+    showMessage("Logged out successfully.");
+  }
+
+  authName.style.display = "block";
+  </script>
+  
 </body>
   </html>
   
