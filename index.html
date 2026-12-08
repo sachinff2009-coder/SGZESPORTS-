@@ -243,6 +243,29 @@ footer {
   © 2026 SGZ ESPORTS. ALL RIGHTS RESERVED.
 </footer>
 
+<!-- Firebase SDK -->
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore-compat.js"></script>
+
+<script>
+  const firebaseConfig = {
+    apiKey: "AIzaSyBpZjO2BVvgBoky3dyxAi0_EfDdWR7i39o",
+    authDomain: "sgzesports-2009.firebaseapp.com",
+    projectId: "sgzesports-2009",
+    storageBucket: "sgzesports-2009.firebasestorage.app",
+    messagingSenderId: "377079328890",
+    appId: "1:377079328890:web:7a22475270286fe3334bc3"
+  };
+
+  firebase.initializeApp(firebaseConfig);
+
+  const auth = firebase.auth();
+  const db = firebase.firestore();
+
+  console.log("SGZ ESPORTS Firebase Connected!");
+</script>
+
 </body>
   </html>
   
